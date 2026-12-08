@@ -11,6 +11,7 @@ public static class ApplicationExtensions
         }
 
         app.UseCors();
+        app.UseStaticFiles();
         app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();

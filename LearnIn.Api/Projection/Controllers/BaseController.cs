@@ -3,6 +3,8 @@ using System.Security.Claims;
 
 namespace LearnIn.Api.Projection.Controllers;
 
+[ApiController]
+[Route("api/[controller]")]
 public abstract class BaseController : ControllerBase
 {
     protected int GetCurrentUserId()
