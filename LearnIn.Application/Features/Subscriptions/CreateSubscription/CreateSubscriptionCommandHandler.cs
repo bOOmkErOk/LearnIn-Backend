@@ -18,8 +18,15 @@ public class CreateSubscriptionCommandHandler : IRequestHandler<CreateSubscripti
         _context = context;
     }
 
-    public async Task<Result<bool>> Handle(CreateSubscriptionCommand request, CancellationToken cancellationToken)
+    public async Task<Result<bool>> Handle(CreateSubscriptionCommand request, CancellationToken ct)
     {
+        var eventIdExists = await _context.ProcessedWebhookEvents.AnyAsync(e => e.EventId == request.StripeEventId, ct);
+
+        if (eventIdExists)
+        {
+            return Result<bool>.Success(true);
+        }
+        
         if (request.DurationMonths <= 0)
         {
             return Result<bool>.Failure(Errors.InvalidSubscriptionDuration());
@@ -31,7 +38,7 @@ public class CreateSubscriptionCommandHandler : IRequestHandler<CreateSubscripti
         }
 
         var teacher = await _context.Users
-            .FirstOrDefaultAsync(u => u.Id == request.TeacherId, cancellationToken);
+            .FirstOrDefaultAsync(u => u.Id == request.TeacherId, ct);
 
         if (teacher == null)
         {
@@ -53,9 +60,14 @@ public class CreateSubscriptionCommandHandler : IRequestHandler<CreateSubscripti
         decimal teacherEarning = request.PricePaid * TeacherSharePercentage;
         teacher.Balance += teacherEarning;
 
-        await _context.Subscriptions.AddAsync(subscription, cancellationToken);
+        await _context.Subscriptions.AddAsync(subscription, ct);
         
-        var result = await _context.SaveChangesAsync(cancellationToken);
+        _context.ProcessedWebhookEvents.Add(new ProcessedWebhookEvent
+        {
+            EventId = request.StripeEventId
+        });
+        
+        var result = await _context.SaveChangesAsync(ct);
 
         return result > 0 
             ? Result<bool>.Success(true) 

@@ -7,4 +7,6 @@ public record CreateSubscriptionCommand(
     int UserId, 
     int TeacherId, 
     int DurationMonths, 
-    decimal PricePaid) : IRequest<Result<bool>>;
+    decimal PricePaid,
+    string StripeEventId
+    ) : IRequest<Result<bool>>;

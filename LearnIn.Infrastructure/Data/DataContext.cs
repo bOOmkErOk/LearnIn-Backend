@@ -23,6 +23,8 @@ public class DataContext : DbContext, IDataContext
     
     public DbSet<EmailVerification>  EmailVerifications { get; set; }
     
+    public DbSet<ProcessedWebhookEvent> ProcessedWebhookEvents { get; set; }
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

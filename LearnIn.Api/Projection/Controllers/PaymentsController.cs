@@ -34,7 +34,7 @@ public class PaymentsController : ControllerBase
 
         var pricePerMonth = 19.99m;
         var totalAmount = pricePerMonth * request.DurationMonths;
-        var frontendUrl = "http://localhost:4200";
+        var frontendUrl = _configuration["FrontendUrl"] ?? "http://localhost:4200";
 
         var options = new SessionCreateOptions
         {
@@ -98,15 +98,14 @@ public class PaymentsController : ControllerBase
                     int.TryParse(session.Metadata["durationMonths"], out var durationMonths) &&
                     decimal.TryParse(session.Metadata["pricePaid"], System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var pricePaid))
                 {
-                    var command = new CreateSubscriptionCommand(userId, teacherId, durationMonths, pricePaid);
+                    var command = new CreateSubscriptionCommand(userId, teacherId, durationMonths, pricePaid, stripeEvent.Id);
                     var result = await _mediator.Send(command);
                     if (!result.IsSuccess)
                     {
                         Console.WriteLine($"WEBHOOK COMMAND ERROR: {result.Error.Message}");
                         return BadRequest(result.Error);
                     }
-                    if (!result.IsSuccess)
-                        return BadRequest(result.Error);
+                    
                 }
             }
 

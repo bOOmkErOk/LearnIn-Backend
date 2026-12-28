@@ -2,6 +2,7 @@
 using LearnIn.Application.Features.Auth.Login;
 using LearnIn.Application.Features.Auth.Register;
 using LearnIn.Application.Features.Auth.ResendVerification;
+using LearnIn.Application.Features.Auth.ResetPassword;
 using LearnIn.Application.Features.Auth.VerifyEmail;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -66,6 +67,14 @@ public class AuthController : BaseController
     [HttpPost("resend-verification")]
     [AllowAnonymous]
     public async Task<IActionResult> ResendVerification(ResendVerificationCommand command)
+    {
+        var result = await _mediator.Send(command);
+        return result.IsSuccess ? Ok() : BadRequest(result.Error);
+    }
+    
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword(ResetPasswordCommand command)
     {
         var result = await _mediator.Send(command);
         return result.IsSuccess ? Ok() : BadRequest(result.Error);

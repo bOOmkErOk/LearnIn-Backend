@@ -15,6 +15,8 @@ public class User : Entity<int>
     
     public decimal Balance { get; set; }
     
+    public string? AvatarUrl { get; set; }
+    
     public string Password { get; set; } = string.Empty;
     
     public UserEnums Role { get; set; }

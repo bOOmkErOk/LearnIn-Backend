@@ -23,10 +23,19 @@ public sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordC
 
         var verification = await _context.EmailVerifications
             .FirstOrDefaultAsync(v => v.UserId == user.Id, ct);
-        if (verification != null)
-            _context.EmailVerifications.Remove(verification);
+
+        if (verification == null)
+            return Result<bool>.Failure(Errors.NotFound());
+
+        if (verification.Code != command.Code)
+            return Result<bool>.Failure(Errors.InvalidCode());
+
+        if (verification.ExpiresAt < DateTime.UtcNow)
+            return Result<bool>.Failure(Errors.CodeExpired());
 
         user.Password = BCrypt.Net.BCrypt.HashPassword(command.NewPassword);
+        _context.EmailVerifications.Remove(verification);
+
         await _context.SaveChangesAsync(ct);
         return Result<bool>.Success(true);
     }

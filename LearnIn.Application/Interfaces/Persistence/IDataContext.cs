@@ -8,15 +8,17 @@ namespace LearnIn.Application.Interfaces.Persistence;
 
 public interface IDataContext
 {
-    DbSet<User> Users { get; set; }
+    DbSet<User> Users { get; }
     
-    DbSet<Course> Courses { get; set; }
+    DbSet<Course> Courses { get; }
     
-    DbSet<Subscription> Subscriptions { get; set; }
+    DbSet<Subscription> Subscriptions { get; }
     
-    DbSet<Lesson> Lessons { get; set; }
+    DbSet<Lesson> Lessons { get; }
     
-    DbSet<EmailVerification>  EmailVerifications { get; set; }
+    DbSet<EmailVerification>  EmailVerifications { get; }
+    
+    DbSet<ProcessedWebhookEvent> ProcessedWebhookEvents { get; }
     
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

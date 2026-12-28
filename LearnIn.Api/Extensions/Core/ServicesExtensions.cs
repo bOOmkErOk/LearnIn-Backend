@@ -24,7 +24,7 @@ public static class ServicesExtensions
                     new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
         services.AddHttpContextAccessor();
-        services.AddServerCors();
+        services.AddServerCors(config);
         services.AddJwtAuth(config);
         services.AddGraphQL();
         services.AddSwaggerWithJwt();
@@ -85,13 +85,15 @@ public static class ServicesExtensions
         return services;
     }
 
-    private static IServiceCollection AddServerCors(this IServiceCollection services)
+    private static IServiceCollection AddServerCors(this IServiceCollection services, IConfiguration config)
     {
+        var frontendUrl = config["FrontendUrl"] ?? "http://localhost:4200";
+
         services.AddCors(cors =>
         {
             cors.AddDefaultPolicy(policy =>
             {
-                policy.WithOrigins("http://localhost:4200")
+                policy.WithOrigins("http://localhost:4200", frontendUrl)
                     .AllowAnyHeader()
                     .AllowAnyMethod();
             });

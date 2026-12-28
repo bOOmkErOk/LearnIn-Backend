@@ -3,4 +3,5 @@
 public record CreateSubscriptionRequest(
     int TeacherId, 
     int DurationMonths, 
-    decimal PricePaid);
+    decimal PricePaid,
+    string StripeEventId);
