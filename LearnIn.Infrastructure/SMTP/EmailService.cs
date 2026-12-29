@@ -1,5 +1,5 @@
-﻿using System.Net;
-using System.Net.Mail;
+﻿using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using LearnIn.Application.Interfaces.SMTP;
 using Microsoft.Extensions.Configuration;
 
@@ -8,6 +8,7 @@ namespace LearnIn.Infrastructure.SMTP;
 public sealed class EmailService : IEmailService
 {
     private readonly IConfiguration _config;
+    private static readonly HttpClient _http = new();
 
     public EmailService(IConfiguration config)
     {
@@ -16,23 +17,23 @@ public sealed class EmailService : IEmailService
 
     public async Task SendEmailAsync(string subject, string body, string email)
     {
-        var senderEmail = _config["EmailSettings:Email"];
-        var appPassword = _config["EmailSettings:Password"];
+        var apiKey = _config["EmailSettings:ResendApiKey"];
 
-        using var mail = new MailMessage();
-        mail.From = new MailAddress(senderEmail!, "LearnIn");
-        mail.IsBodyHtml = true;
-        mail.Subject = subject;
-        mail.To.Add(email);
-        mail.Body = body;
-
-        using var smtpClient = new SmtpClient("smtp.gmail.com")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        request.Content = JsonContent.Create(new
         {
-            Port = 587,
-            EnableSsl = true,
-            Credentials = new NetworkCredential(senderEmail, appPassword),
-        };
+            from = "LearnIn <onboarding@resend.dev>",
+            to = new[] { email },
+            subject,
+            html = body
+        });
 
-        await smtpClient.SendMailAsync(mail);
+        var response = await _http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync();
+            throw new Exception($"Resend failed ({(int)response.StatusCode}): {error}");
+        }
     }
 }
